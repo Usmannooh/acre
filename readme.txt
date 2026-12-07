@@ -1,5 +1,8 @@
-# ACRE: Edit Where Unsure, Grounded in Anatomy
+#ACRE:
+
 <!-- Yeh comment public ko nahi dikhega
+# ACRE: Edit Where Unsure, Grounded in Anatomy
+
 Official implementation of **"ACRE: Edit Where Unsure, Grounded in Anatomy — Confidence-Guided Report Refinement for Chest X-ray Report Generation"**.
 
 ACRE is an anatomy-aware and confidence-guided framework for chest X-ray report generation. A compact base generator writes a draft report, marks which draft sentences it is unsure about, and a lightweight LLM revises the draft with discrete sentence-level operations instead of rewriting it. The principle is: **edit where unsure, grounded in anatomy**.
