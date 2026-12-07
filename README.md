@@ -1,3 +1,5 @@
+# ACRE:
+<!--
 # ACRE: Edit Where Unsure, Grounded in Anatomy
 
 Official implementation of **"ACRE: Edit Where Unsure, Grounded in Anatomy — Confidence-Guided Report Refinement for Chest X-ray Report Generation"**.
@@ -15,7 +17,7 @@ ACRE rests on two pillars that meet in the revision step.
 
 ```
 Chest X-ray
-  → ResNet-101 (RVFE: SE + ECSA)                          visual patch tokens
+  → ResNet-101                                       visual patch tokens
   → AAPR (7 anatomy-anchored region prototypes)           refined tokens + region tokens Z
   → BaseCMN (relational-memory Transformer)               DRAFT report + sentence confidence
   → tags: [high] / [mid] / [low]                          (quantile cuts, 0.3 / 0.7)
@@ -34,6 +36,9 @@ Chest X-ray
 | **LLM decoder** (alternative pathway) | Same frozen base model, LLM and region tokens, but writes the whole report directly with no draft, tags, script or gate. Used for a controlled comparison with refinement. |
 
 `--decoder llm_editor` (ACRE) and `--decoder llm_decoder` are mutually exclusive.
+
+<img width="507" height="291" alt="image" src="https://github.com/user-attachments/assets/7b70a0f9-1c34-4b9a-b94f-4f4a7c94850b" />
+
 
 ### Edit script format
 
@@ -233,10 +238,9 @@ To resume a run, pass `--resume <path/to/current_checkpoint.pth>`.
 
 Test-set results of ACRE will be added here once the final experiments are complete.
 
-| Dataset | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 | METEOR | ROUGE-L | CIDEr |
-|---|---|---|---|---|---|---|---|
-| IU X-Ray | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-| MIMIC-CXR | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| Dataset | BLEU-1 |  BLEU-4 | CIDEr |
+| IU X-Ray | 0.527 |   0.195 |  0.413 |
+| MIMIC-CXR | 0.437 | 0.150 |  0.166 |
 
 See the paper for the full comparison, ablations and limitations.
 
@@ -257,3 +261,5 @@ See the paper for the full comparison, ablations and limitations.
 ## Acknowledgements
 
 This work was supported by the National Natural Science Foundation of China under Grant 62572089. The base generator builds on R2Gen and R2GenCMN.
+
+-->
