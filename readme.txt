@@ -94,7 +94,7 @@ acre/
 - Java (required by the METEOR scorer)
 
 ```bash
-git clone https://github.com/Usmannooh/<repo-name>.git
+git clone https://github.com/Usmannooh/acre.git
 cd <repo-name>
 pip install -r requirements.txt
 ```
