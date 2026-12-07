@@ -1,6 +1,6 @@
 #ACRE:
 
-<!-- Yeh comment public ko nahi dikhega
+<!-- 
 # ACRE: Edit Where Unsure, Grounded in Anatomy
 
 Official implementation of **"ACRE: Edit Where Unsure, Grounded in Anatomy — Confidence-Guided Report Refinement for Chest X-ray Report Generation"**.
@@ -255,8 +255,7 @@ See the paper for the full comparison, ablations and limitations.
 }
 ```
 
- -->
----
+-->
 
 ## Acknowledgements
 
