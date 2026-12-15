@@ -58,8 +58,8 @@ def parse_args(argv=None):
     parser.add_argument('--image_dir', type=str, default=r'/root/autodl-tmp/data/mimic_cxr/images')
     parser.add_argument('--ann_path', type=str,   default=r'./data/mimic_cxr/annotationChex_mi.json')
     parser.add_argument('--vocab_path', type=str, default=r'./data/vocabmimic.pkl')
-    parser.add_argument('--save_dir', type=str, default=r'./records/mi/2.llm_editor/llm_editor/clean',  help='checkpoints and csv outputs')  # ./records/mi/2.llm_editor/llm_editor/clean
-    parser.add_argument('--record_dir', type=str, default=r'./records/mi/2.llm_editor/llm_editor/clean',  help='logs, results csv, captions') # ./records/mi/2.llm_editor/llm_editor/clean
+    parser.add_argument('--save_dir', type=str, default=r'./records/mi/2.llm_editor/llm_editor/clean',  help='checkpoints and csv outputs')  
+    parser.add_argument('--record_dir', type=str, default=r'./records/mi/2.llm_editor/llm_editor/clean',  help='logs, results csv, captions')
 
     parser.add_argument('--dataset_name', type=str, default='mimic_cxr', choices=['iu_xray', 'mimic_cxr'])
     parser.add_argument('--threshold', type=int, default=3, help='min word count for the vocabulary')
@@ -68,9 +68,9 @@ def parse_args(argv=None):
     parser.add_argument('--max_seq_length', type=int, default=120, help='max report length in tokens')
 
 
-    # ========= TWO-STAGE: frozen base model + LLM editor / LLM decoder =========
+   
     parser.add_argument('--decoder', type=decoder_name, default='llm_editor', choices=['base', 'llm_editor', 'llm_decoder'], help="base: ")
-    parser.add_argument('--base_ckpt', '--teacher_ckpt', dest='base_ckpt', type=str, default=None , help='stage 2: checkpoint of a finished ') #r'./root/acre/records/mi/4.PTH/mi/2.AAPR_BASE_436-149.pth'
+    parser.add_argument('--base_ckpt', '--teacher_ckpt', dest='base_ckpt', type=str, default=None , help='stage 2: checkpoint of a finished ')
     parser.add_argument('--freeze_base', '--freeze_teacher', dest='freeze_base', type=str2bool, nargs='?', const=True,default=True, help='stage 2: the loaded base model is frozen , only the LLM is trained. Needs --decoder llm_editor or llm_decoder and --base_ckpt')
     
     parser.add_argument('--gate_cider_weight', type=float, default=0.5, help='')
@@ -88,7 +88,7 @@ def parse_args(argv=None):
     parser.add_argument('--aapr_hidden_dim', type=int, default=128, help='hidden size inside AAPR (~0.6M parameters)')
     parser.add_argument('--no_hflip', action='store_true', help='turn off horizontal flip augmentation ')
 
-    # ========= BASE MODEL + LLM EDITOR (BaseCMN writes the draft, the LLM editor writes an edit script) =========
+    # ========= LLM (LLM editor writes an edit script) =========
 
     parser.add_argument('--warmup_epochs', type=int, default=1, help="llm_editor: in these epochs the LLM learns to write the ground-truth report")
     parser.add_argument('--editor_region_tokens', type=str2bool, default=None, help="editor reads the AAPR region tokens (true) or the text only (false). ")
@@ -108,7 +108,7 @@ def parse_args(argv=None):
     parser.add_argument('--max_delete_frac', type=float, default=0.3, help='evaluation: the editor may delete at most this share of the draft sentences (1.0 = no limit)')
 
 
-    parser.add_argument('--base_conf', '--teacher_conf', dest='base_conf', type=str2bool, nargs='?', const=True, default=True, help="editor prompt: every draft sentence gets the base model's own confidence tag [high]/[mid]/[low] ") # False Ablation
+    parser.add_argument('--base_conf', '--teacher_conf', dest='base_conf', type=str2bool, nargs='?', const=True, default=True, help="editor prompt: every draft sentence gets the base model's own confidence tag [high]/[mid]/[low] ") 
     parser.add_argument('--conf_control', type=str, default='none', choices=['none', 'shuffle'],help='shuffle: the confidence tags are permuted inside every report (train and eval)')
     parser.add_argument('--edit_only_low', type=str2bool, nargs='?', const=True, default=True,help='editor may edit / delete only [low] sentences (training targets and evaluation); ')
     parser.add_argument('--conf_high', type=float, default=0.8, help='sentence confidence >= this -> [high]')
@@ -125,16 +125,12 @@ def parse_args(argv=None):
     parser.add_argument('--lora_r', type=int, default=16)
     parser.add_argument('--lora_alpha', type=int, default=32)
     parser.add_argument('--lora_dropout', type=float, default=0.05)
-    parser.add_argument('--lr_llm', type=float, default=5e-5, help='lr of the editor (LoRA + region projection)')#2e-4
+    parser.add_argument('--lr_llm', type=float, default=5e-5, help='lr of the editor (LoRA + region projection)')
     parser.add_argument('--editor_beam_size', type=int, default=3, help='beam size of the editor at evaluation')
-    parser.add_argument('--editor_max_new_tokens', type=int, default=180, help='max LLM tokens of a script / report') #120
+    parser.add_argument('--editor_max_new_tokens', type=int, default=180, help='max LLM tokens of a script / report') 
     parser.add_argument('--editor_no_repeat_ngram', type=int, default=0, help='0 = off (keep it off for edit scripts)')
-
-    # ========= VISUAL EXTRACTOR =========
     parser.add_argument('--visual_extractor', type=str, default='resnet101')
     parser.add_argument('--visual_extractor_pretrained', type=str2bool, default=True)
-
-    # ========= BaseCMN =========
     parser.add_argument('--d_model', type=int, default=512)
     parser.add_argument('--d_ff', type=int, default=512)
     parser.add_argument('--d_vf', type=int, default=2048, help='visual feature size from RVFE')
@@ -169,7 +165,7 @@ def parse_args(argv=None):
     parser.add_argument('--monitor_mode', type=str, default='max', choices=['min', 'max'])
     parser.add_argument('--monitor_metric', type=str, default='BLEU_4')
     parser.add_argument('--use_grad_accum', type=str2bool, default=True, help='gradient accumulation (base model / LLM editor), active from step one')
-    parser.add_argument('--grad_accum_steps', type=int, default=2, help='mini-batches per optimizer step') #accum
+    parser.add_argument('--grad_accum_steps', type=int, default=2, help='mini-batches per optimizer step') 
     parser.add_argument('--grad_clip_all', type=float, default=0.0, help=' 0 (default) = no clipping.')
 
     # ========= OPTIMIZER =========
