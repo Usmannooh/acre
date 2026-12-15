@@ -1,5 +1,5 @@
 # ACRE:
-<!--
+
 # ACRE: Edit Where Unsure, Grounded in Anatomy
 
 Official implementation of **"ACRE: Edit Where Unsure, Grounded in Anatomy — Confidence-Guided Report Refinement for Chest X-ray Report Generation"**.
@@ -68,7 +68,7 @@ acre/
 │   ├── mimic_cxr/
 │   └── embedding/embeddings.txt  # pretrained word embeddings
 ├── models/
-│   └── r2lm.py                   # full model (base + AAPR + LLM editor / decoder)
+│   └── acre.py                   # full model (base + AAPR + LLM editor / decoder)
 ├── modules/
 │   ├── aapr.py                   # Anatomy-Anchored Prototype Routing
 │   ├── anatomical_guided.py      # AGM: free-prototype baseline (--use_aapr false)
@@ -96,8 +96,8 @@ acre/
 - Java (required by the METEOR scorer)
 
 ```bash
-git clone https://github.com/Usmannooh/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/Usmannooh/acre.git
+cd acre
 pip install -r requirements.txt
 ```
 
@@ -116,8 +116,6 @@ ACRE follows the standard R2Gen data protocol and splits (IU X-Ray: 70% / 10% / 
 **MIMIC-CXR**
 - Requires credentialed access on [PhysioNet](https://physionet.org/content/mimic-cxr/2.0.0/)
 - Use `--dataset_name mimic_cxr` and point `--image_dir` / `--ann_path` to your copy
-
-Annotation files follow the R2Gen format. Pretrained word embeddings are expected at `--embedding_path` (default `./data/embedding/embeddings.txt`).
 
 **Anatomical priors.** `configs/anatomy_regions.json` defines the 7 soft Gaussian regions for the `frontal` and `lateral` views. For IU X-Ray, view 0 / 1 are assumed to be frontal / lateral (the annotation has no view metadata), so please verify this on a few studies. The priors are coarse and were not tuned on any dataset.
 
@@ -187,6 +185,7 @@ Change one thing per run, each with its own `--save_dir` / `--record_dir`.
 | Noisy training drafts | `--draft_source noisy` |
 | No finding protection in targets | `--edit_keep_findings false` |
 
+<!-- 
 ### Outputs
 
 Written to `--record_dir` (and `--save_dir` for checkpoints):
@@ -203,7 +202,7 @@ Written to `--record_dir` (and `--save_dir` for checkpoints):
 | `model_best.pth`, `current_checkpoint.pth` | Checkpoints (the frozen Qwen weights are not stored; only LoRA and the projection) |
 
 ---
-
+-->
 ## Evaluation
 
 NLG metrics (BLEU-1 to BLEU-4, METEOR, ROUGE-L, CIDEr via `pycocoevalcap`) are computed on the validation and test set after every epoch. The best epoch is chosen by validation `BLEU_4` (`--monitor_metric`). Gate thresholds are selected on the validation set only and reused unchanged on the test set.
@@ -218,7 +217,7 @@ To resume a run, pass `--resume <path/to/current_checkpoint.pth>`.
 
 | Setting | Value |
 |---|---|
-| Visual extractor | ResNet-101 (ImageNet pretrained), SE + ECSA, d_vf = 2048 |
+| Visual extractor | ResNet-101 (ImageNet pretrained), d_vf = 2048 |
 | AAPR | 7 regions, hidden size 128, 4 heads |
 | BaseCMN | 3 layers, d_model = 512, d_ff = 512, 8 heads, memory 2048 x 512, top-k = 32, dropout 0.3 |
 | Optimizer | Adam (β = 0.9, 0.98; ε = 1e-9; weight decay 5e-5; AMSGrad) |
@@ -250,9 +249,9 @@ See the paper for the full comparison, ablations and limitations.
 
 ```bibtex
 @article{usman_acre,
-  title   = {ACRE: Edit Where Unsure, Grounded in Anatomy --- Confidence-Guided Report Refinement for Chest X-ray Report Generation},
-  author  = {Usman, Muhammad and Chen, Chengbin and Zhang, Yijia},
-  note    = {Manuscript under preparation}
+  title   = {ACRE: Edit Where Unsure, Grounded in Anatomy - Confidence-Guided Report Refinement for Chest X-ray Report Generation},
+  author  = {Usman, Muhammad and Chen, Chengbin and Siddiqi, Murtaza, A., and Zhang, Yijia},
+  
 }
 ```
 
@@ -260,6 +259,6 @@ See the paper for the full comparison, ablations and limitations.
 
 ## Acknowledgements
 
-This work was supported by the National Natural Science Foundation of China under Grant 62572089. The base generator builds on R2Gen and R2GenCMN.
+The National Natural Science Foundation of China supported this work under Grant 62572089. We thank  R2GenCMN for sharing the code. The base generator builds on R2GenCMN code.
 
--->
+
