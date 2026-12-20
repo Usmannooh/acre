@@ -235,7 +235,7 @@ To resume a run, pass `--resume <path/to/current_checkpoint.pth>`.
 
 ## Results
 
-Test-set results of ACRE will be added here once the final experiments are complete.
+Test-set results of ACRE.
 
 | Dataset | BLEU-1 |  BLEU-4 | CIDEr |
 | IU X-Ray | 0.527 |   0.195 |  0.413 |
