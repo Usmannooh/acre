@@ -89,12 +89,12 @@ acre/
 
 ## Requirements
 
-
+```bash
 conda create -n acre python=3.9 -y && conda activate acre
 pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
 pip install numpy==1.26.4 pandas scikit-learn pillow tqdm transformers==4.55.2 peft pycocoevalcap
 sudo apt install -y default-jre-headless   # METEOR forJava
-
+'''
 
 
 The LLM (`Qwen/Qwen2.5-1.5B`) is downloaded from Hugging Face on first use. Use `--llm_local_only true` with a local folder in `--llm_name` to work offline.
