@@ -97,8 +97,7 @@ acre/
 
 ```bash
 git clone https://github.com/Usmannooh/acre.git
-cd acre
- requirements.txt
+
 ```
 
 The LLM (`Qwen/Qwen2.5-1.5B`) is downloaded from Hugging Face on first use. Use `--llm_local_only true` with a local folder in `--llm_name` to work offline.
