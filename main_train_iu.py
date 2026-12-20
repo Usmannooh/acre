@@ -55,16 +55,8 @@ def save_config(args, argv):
 def parse_args(argv=None):
     parser = argparse.ArgumentParser()
 
-    # MIMIC-CXR PATHS
-    # parser.add_argument('--embedding_path', type=str, default='./data/embedding/embeddings.txt')
-    # parser.add_argument('--image_dir', type=str, default=r'/root/autodl-tmp/data/mimic_cxr/images')
-    # parser.add_argument('--ann_path', type=str,   default=r'./data/mimic_cxr/annotationChex_mi.json')
-    # parser.add_argument('--vocab_path', type=str, default=r'./data/vocabmimic.pkl')
-    # parser.add_argument('--save_dir', type=str,   default=r'./records_mi/1.fullmodel,help='checkpoints and csv outputs')
-    # parser.add_argument('--record_dir', type=str, default=r'./records_mi/1.fullmodel, help='logs, results csv, captions')
-
-    # ========= DATA =========
-    parser.add_argument('--image_dir', type=str, default=r'E:\usman\DATA_SETS\data\iu_xray\images', help='folder with the IU-Xray images')
+   
+    parser.add_argument('--image_dir', type=str, default=r'E:\DATA_SETS\data\iu_xray\images', help='folder with the IU-Xray images')
     parser.add_argument('--ann_path', type=str, default='./data/iu_xray/annotation.json')
     parser.add_argument('--embedding_path', type=str, default='./data/embedding/embeddings.txt', help='pretrained word embeddings')
     parser.add_argument('--dataset_name', type=str, default='iu_xray', choices=['iu_xray', 'mimic_cxr'])
@@ -74,67 +66,58 @@ def parse_args(argv=None):
     parser.add_argument('--max_seq_length', type=int, default=50, help='max report length in tokens')
 
     # ========= OUTPUT =========
-    parser.add_argument('--save_dir', type=str, default=r'D:\acre\iu\ccbin', help='checkpoints and csv outputs') #D:\r2lm\2.llm_editor\llm_editor\clean
+    parser.add_argument('--save_dir', type=str, default=r'D:\acre\iu\ccbin', help='checkpoints and csv outputs') 
     parser.add_argument('--record_dir', type=str, default=r'D:\acre\iu\ccbin', help='logs, results csv, captions')
 
     # ========= TWO-STAGE: frozen base model + LLM editor / LLM decoder =========
-    parser.add_argument('--decoder', type=decoder_name, default='llm_editor', choices=['base', 'llm_editor', 'llm_decoder'], help="base: ")
-    parser.add_argument('--base_ckpt', '--teacher_ckpt', dest='base_ckpt', type=str, default=r'D:\acre\iu\4.PTH\iu\2.AAPR_BASE_521-195.pth', help='stage 2: checkpoint of a finished ') # r'D:\acre\iu\4.PTH\iu\2.AAPR_BASE_521-195.pth'
-    parser.add_argument('--freeze_base', '--freeze_teacher', dest='freeze_base', type=str2bool, nargs='?', const=True,default=True, help='stage 2: the loaded base model is frozen , only the LLM is trained. Needs --decoder llm_editor or llm_decoder and --base_ckpt')
+    parser.add_argument('--decoder', type=decoder_name, default='base', choices=['base', 'llm_editor', 'llm_decoder'], help="base: ")
+    parser.add_argument('--base_ckpt', '--teacher_ckpt', dest='base_ckpt', type=str, default=r'stage1.pth', help='stage 2: checkpoint of a finished ') 
+    parser.add_argument('--freeze_base', '--freeze_teacher', dest='freeze_base', type=str2bool, nargs='?', const=True,default=False, help='stage 2: the loaded base model is frozen , only the LLM is trained.')
 
-    parser.add_argument('--gate_cider_weight', type=float, default=0.5, help='objective of the confidence gate on the val set: BLEU_4 + weight * CIDEr. 0 = BLEU_4 only ')
-    parser.add_argument('--max_add_per_report', type=int, default=0, help="evaluation: at most this many 'add' operations per report (the most confident ones stay). 0 = no limit")
-    parser.add_argument('--gate_cider_tol', type=float, default=0.0, help='gate floor on the val set: CIDEr of the final report must not fall below CIDEr of the base-model draft '
-                             'minus this value (0 = never worse than the draft). -1 = no floor')
+    parser.add_argument('--gate_cider_weight', type=float, default=0.5, help='objective of the confidence gate  ')
+    parser.add_argument('--max_add_per_report', type=int, default=0, help="evaluation: at most this many 'add' operations per report . 0 = no limit")
+    parser.add_argument('--gate_cider_tol', type=float, default=0.0, help='gate floor on the val set')
 
     # ========= REGION MODULE (AAPR / AGM) =========
-    parser.add_argument('--no_anatomical_guided', '--use_anatomical_guided', dest='use_anatomical_guided', action='store_false', help='OFF = store_true. Flag aate hi value False ho jati hai')
-    parser.add_argument('--use_aapr', type=str2bool, nargs='?', const=True, default=True, help='use AAPR (anatomy anchored prototypes, needs --anatomy_prior_path) instead of the AGM '
-                             '(--use_aapr or --use_aapr true/false); ignored when the region module is switched off ''with --no_anatomical_guided. It does NOT switch the editor region tokens ')
-    parser.add_argument('--anat_weight', type=float, default=4, help='weight of the AGM auxiliary loss,NOT efect on AAPR')
+    parser.add_argument('--no_anatomical_guided', '--use_anatomical_guided', dest='use_anatomical_guided', action='store_false', help='OFF = store_true.')
+    parser.add_argument('--use_aapr', type=str2bool, nargs='?', const=True, default=True, help='use AAPR'
+                             '(--use_aapr or --use_aapr true/false); ignored when the region module is switched off  ')
+    parser.add_argument('--anat_weight', type=float, default=4, help='weight of the  auxiliary loss,NOT efect on AAPR')
     parser.add_argument('--num_anat_proto', type=int, default=7, help='number of anatomy prototypes')
-    parser.add_argument('--anat_heads', type=int, default=4, help='attention heads inside the AGM')
-    parser.add_argument('--anat_hidden_dim', type=int, default=512, help='hidden size inside the AGM')
+    parser.add_argument('--anat_heads', type=int, default=4, help='attention heads inside the ')
+    parser.add_argument('--anat_hidden_dim', type=int, default=512, help='hidden size inside the ')
 
     parser.add_argument('--anatomy_prior_path', type=str, default='./configs/anatomy_regions.json', help='soft anatomical priors used by AAPR')
     parser.add_argument('--num_anatomical_regions', type=int, default=7, help='regions of AAPR (the JSON defines 7)')
     parser.add_argument('--aapr_hidden_dim', type=int, default=128, help='hidden size inside AAPR (~0.6M parameters)')
-    parser.add_argument('--no_hflip', action='store_true', help='turn off horizontal flip augmentation (always off when --use_aapr, so baselines can match it)')
-
-    # ========= BASE MODEL + LLM EDITOR (BaseCMN writes the draft, the LLM editor writes an edit script) =========
+    parser.add_argument('--no_hflip', action='store_true', help='turn off horizontal flip augmentation')
 
     parser.add_argument('--warmup_epochs', type=int, default=1, help="llm_editor: in these epochs the LLM learns to write the ground-truth report")
-    parser.add_argument('--editor_region_tokens', type=str2bool, default=None, help="editor reads the AAPR region tokens (true) or the text only (false). true needs --use_aapr "
-                             "and --decoder llm_editor or llm_decoder")
-    parser.add_argument('--region_control', type=str, default='none', choices=['none', 'shuffle'], help="shuffle: region tokens are permuted inside the batch (train and eval). If the editor really ")
-    parser.add_argument('--draft_source', type=str, default='clean', choices=['noisy', 'clean'], help="drafts the editor is trained on. clean: the base model's own report (it has seen the training "
-                             "reports, so there may be little to edit). noisy: base-model sampling with dropout plus random " "sentence drop / swap. Evaluation always uses the base model's own report") # clean
-    parser.add_argument('--draft_beam', type=int, default=3, help='clean drafts: beam size of the base model (1 = greedy)')
-    parser.add_argument('--draft_temperature', type=float, default=0.0, help='noisy drafts: sampling temperature; 0 = greedy with base-model dropout (no sampling)')
+    parser.add_argument('--editor_region_tokens', type=str2bool, default=None, help="editor reads the AAPR region tokens (true) or the text only (false). ")
+    parser.add_argument('--region_control', type=str, default='none', choices=['none', 'shuffle'], help="shuffle ")
+    parser.add_argument('--draft_source', type=str, default='clean', choices=['noisy', 'clean'], help="drafts the editor is trained on. clean: the base model's own report (it has seen the training")
+    parser.add_argument('--draft_beam', type=int, default=3, help='clean drafts: beam size of the base model')
+    parser.add_argument('--draft_temperature', type=float, default=0.0, help='noisy drafts: sampling temperature;')
     parser.add_argument('--draft_drop_prob', type=float, default=0.05, help='noisy drafts: chance to drop a sentence')
     parser.add_argument('--draft_swap_prob', type=float, default=0.05, help='noisy drafts: chance to swap two neighbours')
 
-    parser.add_argument('--edit_keep_sim', type=float, default=0.9, help='target script: a draft sentence with token-F1 >= this against its ground-truth sentence is keep') #0.7
-    parser.add_argument('--edit_min_gain', type=float, default=0.003,help='target script: an operation stays only if it raises the report F1 (unigram + bigram) against ''the ground truth by at least this much, otherwise it becomes keep. 0 = off')  # 0.01
-    parser.add_argument('--edit_min_sim', type=float, default=0.4,  help='target script: lowest token-F1 for a draft / ground-truth sentence pair (below: delete + add)')
+    parser.add_argument('--edit_keep_sim', type=float, default=0.9, help='target script')
+    parser.add_argument('--edit_min_gain', type=float, default=0.003,help='target script''the ground truth by at least this much, otherwise it becomes keep. 0 = off') 
+    parser.add_argument('--edit_min_sim', type=float, default=0.4,  help='target script: lowest token-F1 for a draft / ground-truth sentence pair')
 
     parser.add_argument('--edit_min_conf', type=str, default='auto', help="evaluation: operations of the script whose confidence (mean token log-prob) is below this are "
                              "not applied. 'auto' = threshold chosen on the validation set every epoch (never on test); ""a number = fixed (-inf = apply everything)")
-    parser.add_argument('--edit_gate_per_op', type=str2bool, nargs='?', const=True, default=True, help="auto gate: one threshold per operation type (edit / delete / add) instead of one for all; long "
-                             "adds / edits have a lower mean log-prob than short deletes")
-    parser.add_argument('--edit_keep_findings', type=str2bool, nargs='?', const=True, default=True,
-                        help="target script: an edit / add that names a finding (fracture, pneumonia, effusion, nodule ...) is ""never removed by the F1 gain rule, so rare findings are learned")
+    parser.add_argument('--edit_gate_per_op', type=str2bool, nargs='?', const=True, default=True, help="auto gate: one threshold per operation typeinstead of one for all; long "")
+    parser.add_argument('--edit_keep_findings', type=str2bool, nargs='?', const=True, default=True, help="target script")
     parser.add_argument('--max_delete_frac', type=float, default=0.3, help='evaluation: the editor may delete at most this share of the draft sentences (1.0 = no limit)')
 
     parser.add_argument('--base_conf', '--teacher_conf', dest='base_conf', type=str2bool, nargs='?', const=True, default=True, help="editor prompt: every draft sentence gets the base model's own confidence tag [high]/[mid]/[low] ") # False Ablation
-    parser.add_argument('--conf_control', type=str, default='none', choices=['none', 'shuffle'],help='shuffle: the confidence tags are permuted inside every report (train and eval) - control that '
-                             'shows whether the editor really uses the base-model confidence')  # Shuffle for Ablation
+    parser.add_argument('--conf_control', type=str, default='none', choices=['none', 'shuffle'],help='shuffle: the confidence tags are permuted inside every reporte') 
     parser.add_argument('--edit_only_low', type=str2bool, nargs='?', const=True, default=True,help='editor may edit / delete only [low] sentences (training targets and evaluation); add stays free. '
                              'Needs --base_conf')
-    parser.add_argument('--conf_high', type=float, default=0.8, help='sentence confidence >= this -> [high]')
-    parser.add_argument('--conf_low', type=float, default=0.3, help='raw buckets: sentence confidence < this -> [low]')
-    parser.add_argument('--conf_bucket', type=str, default='quantile', choices=['quantile', 'raw'], help='quantile (default): [low] = lowest --conf_low_q of the sentences, [high] = top 1 - --conf_high_q; '
-                             'training: recent training sentences, evaluation: the validation set. raw: --conf_low / --conf_high')
+    parser.add_argument('--conf_high', type=float, default=0.8, help='sentence confidence ]')
+    parser.add_argument('--conf_low', type=float, default=0.3, help='raw buckets: sentence confidence ')
+    parser.add_argument('--conf_bucket', type=str, default='quantile', choices=['quantile', 'raw'], help='quantile (default)')
     parser.add_argument('--conf_low_q', type=float, default=0.3)
     parser.add_argument('--conf_high_q', type=float, default=0.7)
 
@@ -146,18 +129,16 @@ def parse_args(argv=None):
     parser.add_argument('--lora_r', type=int, default=16)
     parser.add_argument('--lora_alpha', type=int, default=32)
     parser.add_argument('--lora_dropout', type=float, default=0.05)
-    parser.add_argument('--lr_llm', type=float, default=5e-5, help='lr of the editor (LoRA + region projection)')#2e-4
+    parser.add_argument('--lr_llm', type=float, default=5e-5, help='lr of the editor (LoRA + region projection)')
     parser.add_argument('--editor_beam_size', type=int, default=3, help='beam size of the editor at evaluation')
-    parser.add_argument('--editor_max_new_tokens', type=int, default=120, help='max LLM tokens of a script / report') #120
+    parser.add_argument('--editor_max_new_tokens', type=int, default=120, help='max LLM tokens of a script / report')
     parser.add_argument('--editor_no_repeat_ngram', type=int, default=0, help='0 = off (keep it off for edit scripts)')
-
-    # ========= VISUAL EXTRACTOR =========
     parser.add_argument('--visual_extractor', type=str, default='resnet101')
     parser.add_argument('--visual_extractor_pretrained', type=str2bool, default=True)
     parser.add_argument('--use_se', type=str2bool, default=False, help='SE channel recalibration') #469-157
     parser.add_argument('--use_ecsa', type=str2bool, default=False, help='ECSA spatial attention') #448-160
 
-    # ========= BaseCMN =========
+   
     parser.add_argument('--d_model', type=int, default=512)
     parser.add_argument('--d_ff', type=int, default=512)
     parser.add_argument('--d_vf', type=int, default=2048, help='visual feature size from RVFE')
@@ -173,7 +154,7 @@ def parse_args(argv=None):
     parser.add_argument('--cmm_size', type=int, default=2048, help='memory matrix slots')
     parser.add_argument('--cmm_dim', type=int, default=512, help='memory matrix dimension')
 
-    # ========= SAMPLING / BEAM SEARCH =========
+  
     parser.add_argument('--sample_method', type=str, default='beam_search')
     parser.add_argument('--beam_size', type=int, default=5)
     parser.add_argument('--temperature', type=float, default=1.0)
@@ -183,7 +164,6 @@ def parse_args(argv=None):
     parser.add_argument('--decoding_constraint', type=int, default=0)
     parser.add_argument('--block_trigrams', type=int, default=1)
 
-    # ========= TRAINING =========
     parser.add_argument('--n_gpu', type=int, default=1)
     parser.add_argument('--epochs', type=int, default=35)
     parser.add_argument('--early_stop', type=int, default=20, help='early stop patience (epochs)')
