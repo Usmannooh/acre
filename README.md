@@ -82,7 +82,7 @@ acre/
 │   └── att_model.py  caption_model.py  utils.py
 ├── main_train.py                 # training 
 └── README.md
-└── requirments.txt               # requirements and compatibility information
+└── requirements.txt               # requirements 
 ```
 
 ---
