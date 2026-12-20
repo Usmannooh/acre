@@ -80,7 +80,7 @@ acre/
 │   ├── trainer.py  loss.py  metrics.py  optimizers.py
 │   ├── tokenizers.py  my_datasets.py  my_dataloaders.py
 │   └── att_model.py  caption_model.py  utils.py
-├── main_train_iu.py              # training 
+├── main_train.py                 # training 
 └── README.md
 ```
 
@@ -123,12 +123,12 @@ ACRE follows the standard R2Gen data protocol and splits (IU X-Ray: 70% / 10% / 
 
 ## Training
 
-ACRE is trained in two stages. Run `python main_train_iu.py -h` for the full list of arguments. Every run saves its arguments to `<record_dir>/config.json`.
+ACRE is trained in two stages. Run `python main_train.py -h` for the full list of arguments. Every run saves its arguments to `<record_dir>/config.json`.
 
 ### Stage 1: base model (visual extractor + AAPR )
 
 ```bash
-python main_train_iu.py \
+python main_train.py \
   --dataset_name iu_xray \
   --decoder base \
   --use_aapr true \
@@ -141,7 +141,7 @@ python main_train_iu.py \
 Only the LoRA adapters and the region-token projection are trained. The first epoch (`--warmup_epochs 1`) is a warm-up where the LLM writes the ground-truth report; the edit script is learned afterwards.
 
 ```bash
-python main_train_iu.py \
+python main_train.py \
   --dataset_name iu_xray \
   --decoder llm_editor \
   --base_ckpt <path/to/stage1/model_best.pth> \
@@ -155,7 +155,7 @@ Stage 2 must use the same `--use_aapr` / `--d_model` / vocabulary settings as St
 ### Alternative: LLM decoder (no draft)
 
 ```bash
-python main_train_iu.py \
+python main_train.py \
   --dataset_name iu_xray \
   --decoder llm_decoder \
   --base_ckpt <path/to/stage1/model_best.pth> \
