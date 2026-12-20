@@ -34,12 +34,12 @@ _DECODER_ALIASES = {'teacher': 'base', 'editor': 'llm_editor', 'student': 'llm_d
 
 
 def decoder_name(value):
-    """--decoder: the old names teacher / editor / student are accepted as aliases of base / llm_editor / llm_decoder."""
+   
     return _DECODER_ALIASES.get(value, value)
 
 
 def save_config(args, argv):
-    """All arguments of the run -> <record_dir>/config.json (config_2.json, ... if the folder already holds one)."""
+  
     os.makedirs(args.record_dir, exist_ok=True)
     path, n = os.path.join(args.record_dir, 'config.json'), 1
     while os.path.exists(path):
@@ -69,7 +69,7 @@ def parse_args(argv=None):
     parser.add_argument('--save_dir', type=str, default=r'D:\acre\iu\ccbin', help='checkpoints and csv outputs') 
     parser.add_argument('--record_dir', type=str, default=r'D:\acre\iu\ccbin', help='logs, results csv, captions')
 
-    # ========= TWO-STAGE: frozen base model + LLM editor / LLM decoder =========
+    # ========= TWO-STAGE =========
     parser.add_argument('--decoder', type=decoder_name, default='base', choices=['base', 'llm_editor', 'llm_decoder'], help="base: ")
     parser.add_argument('--base_ckpt', '--teacher_ckpt', dest='base_ckpt', type=str, default=r'stage1.pth', help='stage 2: checkpoint of a finished ') 
     parser.add_argument('--freeze_base', '--freeze_teacher', dest='freeze_base', type=str2bool, nargs='?', const=True,default=False, help='stage 2: the loaded base model is frozen , only the LLM is trained.')
@@ -78,7 +78,7 @@ def parse_args(argv=None):
     parser.add_argument('--max_add_per_report', type=int, default=0, help="evaluation: at most this many 'add' operations per report . 0 = no limit")
     parser.add_argument('--gate_cider_tol', type=float, default=0.0, help='gate floor on the val set')
 
-    # ========= REGION MODULE (AAPR / AGM) =========
+    # ========= REGION MODULE =========
     parser.add_argument('--no_anatomical_guided', '--use_anatomical_guided', dest='use_anatomical_guided', action='store_false', help='OFF = store_true.')
     parser.add_argument('--use_aapr', type=str2bool, nargs='?', const=True, default=True, help='use AAPR'
                              '(--use_aapr or --use_aapr true/false); ignored when the region module is switched off  ')
@@ -86,12 +86,10 @@ def parse_args(argv=None):
     parser.add_argument('--num_anat_proto', type=int, default=7, help='number of anatomy prototypes')
     parser.add_argument('--anat_heads', type=int, default=4, help='attention heads inside the ')
     parser.add_argument('--anat_hidden_dim', type=int, default=512, help='hidden size inside the ')
-
     parser.add_argument('--anatomy_prior_path', type=str, default='./configs/anatomy_regions.json', help='soft anatomical priors used by AAPR')
     parser.add_argument('--num_anatomical_regions', type=int, default=7, help='regions of AAPR (the JSON defines 7)')
     parser.add_argument('--aapr_hidden_dim', type=int, default=128, help='hidden size inside AAPR (~0.6M parameters)')
     parser.add_argument('--no_hflip', action='store_true', help='turn off horizontal flip augmentation')
-
     parser.add_argument('--warmup_epochs', type=int, default=1, help="llm_editor: in these epochs the LLM learns to write the ground-truth report")
     parser.add_argument('--editor_region_tokens', type=str2bool, default=None, help="editor reads the AAPR region tokens (true) or the text only (false). ")
     parser.add_argument('--region_control', type=str, default='none', choices=['none', 'shuffle'], help="shuffle ")
@@ -100,18 +98,14 @@ def parse_args(argv=None):
     parser.add_argument('--draft_temperature', type=float, default=0.0, help='noisy drafts: sampling temperature;')
     parser.add_argument('--draft_drop_prob', type=float, default=0.05, help='noisy drafts: chance to drop a sentence')
     parser.add_argument('--draft_swap_prob', type=float, default=0.05, help='noisy drafts: chance to swap two neighbours')
-
     parser.add_argument('--edit_keep_sim', type=float, default=0.9, help='target script')
     parser.add_argument('--edit_min_gain', type=float, default=0.003,help='target script''the ground truth by at least this much, otherwise it becomes keep. 0 = off') 
     parser.add_argument('--edit_min_sim', type=float, default=0.4,  help='target script: lowest token-F1 for a draft / ground-truth sentence pair')
-
-    parser.add_argument('--edit_min_conf', type=str, default='auto', help="evaluation: operations of the script whose confidence (mean token log-prob) is below this are "
-                             "not applied. 'auto' = threshold chosen on the validation set every epoch (never on test); ""a number = fixed (-inf = apply everything)")
+    parser.add_argument('--edit_min_conf', type=str, default='auto', help="evaluation: operations of the script whose confidence (mean token log-prob)")
     parser.add_argument('--edit_gate_per_op', type=str2bool, nargs='?', const=True, default=True, help="auto gate: one threshold per operation typeinstead of one for all; long "")
     parser.add_argument('--edit_keep_findings', type=str2bool, nargs='?', const=True, default=True, help="target script")
     parser.add_argument('--max_delete_frac', type=float, default=0.3, help='evaluation: the editor may delete at most this share of the draft sentences (1.0 = no limit)')
-
-    parser.add_argument('--base_conf', '--teacher_conf', dest='base_conf', type=str2bool, nargs='?', const=True, default=True, help="editor prompt: every draft sentence gets the base model's own confidence tag [high]/[mid]/[low] ") # False Ablation
+    parser.add_argument('--base_conf', '--teacher_conf', dest='base_conf', type=str2bool, nargs='?', const=True, default=True, help="every draft sentence gets the base model's own confidence tag [high]/[mid]/[low] ") # False Ablation
     parser.add_argument('--conf_control', type=str, default='none', choices=['none', 'shuffle'],help='shuffle: the confidence tags are permuted inside every reporte') 
     parser.add_argument('--edit_only_low', type=str2bool, nargs='?', const=True, default=True,help='editor may edit / delete only [low] sentences (training targets and evaluation); add stays free. '
                              'Needs --base_conf')
@@ -269,12 +263,9 @@ def main(argv=None):
 
     g = torch.Generator()
     g.manual_seed(args.seed)
-    train_dataloader = R2DataLoader(args, tokenizer, split='train', shuffle=True,
-                                    generator=g, worker_init_fn=seed_worker)
-    val_dataloader = R2DataLoader(args, tokenizer, split='val', shuffle=False,
-                                  generator=g, worker_init_fn=seed_worker)
-    test_dataloader = R2DataLoader(args, tokenizer, split='test', shuffle=False,
-                                   generator=g, worker_init_fn=seed_worker)
+    train_dataloader = R2DataLoader(args, tokenizer, split='train', shuffle=True,  generator=g, worker_init_fn=seed_worker)
+    val_dataloader = R2DataLoader(args, tokenizer, split='val', shuffle=False,   generator=g, worker_init_fn=seed_worker)
+    test_dataloader = R2DataLoader(args, tokenizer, split='test', shuffle=False,  generator=g, worker_init_fn=seed_worker)
 
     model = acre(args, tokenizer)
     if args.base_ckpt:
