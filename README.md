@@ -82,20 +82,18 @@ acre/
 │   └── att_model.py  caption_model.py  utils.py
 ├── main_train.py                 # training 
 └── README.md
+└── requirments.txt               # requirements and compatibility information
 ```
 
 ---
 
 ## Requirements
 
-- Python 3.9.23
-- PyTorch and torchvision (CUDA recommended, requirements.txt)
-- `transformers`, `peft` (LoRA)
-- `pycocoevalcap`, `scikit-learn`, `pandas`, `numpy`, `Pillow`
-- Java (required by the METEOR scorer)
-
 ```bash
-git clone https://github.com/Usmannooh/acre.git
+conda create -n acre python=3.9 -y && conda activate acre
+pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
+pip install numpy==1.26.4 pandas scikit-learn pillow tqdm transformers==4.55.2 peft pycocoevalcap
+sudo apt install -y default-jre-headless   # METEOR ke liye Java
 
 ```
 
