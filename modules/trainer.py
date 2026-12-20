@@ -58,7 +58,7 @@ class BaseTrainer(object):
         self.checkpoint_dir = args.save_dir
         self.record_dir = args.record_dir
 
-        self._last_test = None      # (ids, gts, res, drafts) of the test set in the epoch just evaluated
+        self._last_test = None   
         self._sel = {'val': (self.mnt_best, 0, None), 'test': (self.mnt_best, 0, None)}
         self.best_recorder = {'val': {self.val_metric: self.mnt_best},
                               'test': {self.mnt_metric_test: self.mnt_best}}
@@ -73,7 +73,7 @@ class BaseTrainer(object):
     def _train_epoch(self, epoch):
         raise NotImplementedError
 
-    # log / csv / captions files
+
     def _setup_log_file(self):
         os.makedirs(self.args.record_dir, exist_ok=True)
         log_path = os.path.abspath(os.path.join(self.args.record_dir, 'training_log_acre.txt'))
@@ -141,7 +141,6 @@ class BaseTrainer(object):
             self.select_on, self.record_dir, ' | '.join(wrote)))
 
     def _update_selectors(self, epoch, log):
-        """Remembers the test-set reports of the best epoch by validation and of the best epoch by test."""
         for which in ('val', 'test'):
             value = log.get(which + '_' + self.args.monitor_metric)
             if value is None:
@@ -322,12 +321,11 @@ class BaseTrainer(object):
 
     def _weights_finite(self):
         model = self._raw_model()
-        # parameters only: the gate thresholds are buffers that are +-inf by design
         return all(bool(torch.isfinite(p).all()) for p in model.parameters())
 
     def _restore_last_good(self):
         """Weights are NaN / inf: go back to the checkpoint saved after the previous epoch. False if there is none."""
-        path = getattr(self, '_last_saved', None)       # only a checkpoint written by this run, never an old file
+        path = getattr(self, '_last_saved', None)      
         if path is None or not os.path.exists(path):
             return False
         self._load_weights(torch.load(path, map_location=self.device, weights_only=False))
@@ -369,7 +367,7 @@ class Trainer(BaseTrainer):
         return self.model(images, mode=mode, update_opts={'beam_size': 1, 'sample_method': 'greedy'})
 
     def _evaluate(self, loader, split, epoch, eval_decoder):
-        """One pass over val / test. Returns (log entries, (ids, gts, res, drafts))."""
+       
         raw_model = self._raw_model()
         self.model.eval()
         raw_model.tag_counts = dict.fromkeys(raw_model.tag_counts, 0)
@@ -496,8 +494,8 @@ class Trainer(BaseTrainer):
         self.model.train()
         n_batches = len(self.train_dataloader)
         accum = self.args.grad_accum_steps if self.args.use_grad_accum else 1
-        clip_all = float(getattr(self.args, 'grad_clip_all', 0.0)) or float('inf')    # 0 = no clipping (old behaviour), finite check stays
-        gn_sum, gn_max, gn_n, gn_over = 0.0, 0.0, 0, 0     # gradient-norm statistics of the epoch (logged)
+        clip_all = float(getattr(self.args, 'grad_clip_all', 0.0)) or float('inf')   
+        gn_sum, gn_max, gn_n, gn_over = 0.0, 0.0, 0, 0   
         self.optimizer.zero_grad()
         for batch_idx, (images_id, images, reports_ids, reports_masks, *_) in enumerate(self.train_dataloader):
             images, reports_ids, reports_masks = images.to(self.device), reports_ids.to(self.device), \
@@ -505,7 +503,7 @@ class Trainer(BaseTrainer):
 
             output, aux_loss_dict = self.model(images, reports_ids, mode='train')
             editor_terms = {k: aux_loss_dict.pop(k) for k in list(aux_loss_dict) if k.startswith('editor')}
-            if getattr(raw_model, 'freeze_base', False):        # stage 2: the base model is frozen, only the editor loss exists
+            if getattr(raw_model, 'freeze_base', False):       
                 loss = editor_terms['editor_loss']
             else:
                 weighted_loss = sum(v for v in aux_loss_dict.values())
