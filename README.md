@@ -125,7 +125,7 @@ ACRE follows the standard R2Gen data protocol and splits (IU X-Ray: 70% / 10% / 
 
 ACRE is trained in two stages. Run `python main_train_iu.py -h` for the full list of arguments. Every run saves its arguments to `<record_dir>/config.json`.
 
-### Stage 1: base model (visual extractor + AAPR + BaseCMN)
+### Stage 1: base model (visual extractor + AAPR )
 
 ```bash
 python main_train_iu.py \
