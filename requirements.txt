@@ -1,0 +1,66 @@
+# ===========================================================================
+# ACRE - requirements.txt
+# Authors' environment: Python 3.9.23, CUDA 11.8, cuDNN 8.5, RTX 3080 (10 GB)
+# Verified: Python 3.9 - all packages resolve together; stage 1, LLM editor and
+# LLM decoder runs completed end-to-end .
+#
+# Setup:
+#   conda create -n acre python=3.9.23 -y
+#   conda activate acre
+#   pip install -r requirements.txt
+#   (Java is needed for METEOR - see bottom of this file)
+#
+# (torch==2.1.2, torchvision==0.16.2, torchaudio==2.1.2) and delete the
+# --extra-index-url line.
+# ===========================================================================
+
+--extra-index-url https://download.pytorch.org/whl/cu118
+
+# ---- Deep learning (CUDA 11.8 builds) ----
+torch==2.1.2+cu118
+torchvision==0.16.2+cu118
+torchaudio==2.1.2+cu118
+
+# ---- Core scientific stack ----
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.6.1
+pandas==2.2.3
+pillow==11.3.0
+tqdm==4.67.1
+
+# ---- LLM editor (Qwen/Qwen2.5-1.5B + LoRA) ----
+transformers==4.55.2
+peft==0.17.1
+accelerate==1.10.1
+bitsandbytes>=0.42.0
+sentence-transformers==5.1.0
+
+# ---- Evaluation (BLEU / METEOR / ROUGE-L / CIDEr) ----
+pycocoevalcap==1.2
+pycocotools==2.0.10
+
+# ---- Vision / utilities from the authors' environment ----
+opencv-python==4.11.0.86
+timm==0.9.12
+matplotlib==3.9.4
+seaborn==0.13.2
+tensorboard==2.19.0
+tensorflow==2.19.0
+nltk==3.9.1
+spacy==3.7.5
+recordtype==1.4
+utils==1.0.2
+
+# ---------------------------------------------------------------------------
+# System dependency (not installable with pip): Java, required by METEOR
+#   Ubuntu/Debian: sudo apt update && sudo apt install -y openjdk-11-jre-headless
+#   Windows/macOS: install any JRE 8+ and make sure `java -version` works
+#
+# The LLM (Qwen/Qwen2.5-1.5B) is downloaded from Hugging Face on first run
+# (a few GB). Offline: --llm_local_only true --llm_name <local folder>
+#
+# Reproducibility note: small metric differences are expected across hardware
+# and PyTorch/CUDA versions (non-deterministic GPU kernels, float ordering).
+# ---------------------------------------------------------------------------
+
