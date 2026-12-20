@@ -1,4 +1,3 @@
-# ACRE:
 
 # ACRE: Edit Where Unsure, Grounded in Anatomy
 
