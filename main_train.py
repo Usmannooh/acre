@@ -71,7 +71,7 @@ def parse_args(argv=None):
 
     # ========= TWO-STAGE =========
     parser.add_argument('--decoder', type=decoder_name, default='base', choices=['base', 'llm_editor', 'llm_decoder'], help="base: ")
-    parser.add_argument('--base_ckpt', '--teacher_ckpt', dest='base_ckpt', type=str, default=r'stage1.pth', help='stage 2: checkpoint of a finished ') 
+    parser.add_argument('--base_ckpt', '--teacher_ckpt', dest='base_ckpt', type=str, default=None, help='stage 2: checkpoint of a finished ') # r'stage1.pth'
     parser.add_argument('--freeze_base', '--freeze_teacher', dest='freeze_base', type=str2bool, nargs='?', const=True,default=False, help='stage 2: the loaded base model is frozen , only the LLM is trained.')
 
     parser.add_argument('--gate_cider_weight', type=float, default=0.5, help='objective of the confidence gate  ')
@@ -102,7 +102,7 @@ def parse_args(argv=None):
     parser.add_argument('--edit_min_gain', type=float, default=0.003,help='target script''the ground truth by at least this much, otherwise it becomes keep. 0 = off') 
     parser.add_argument('--edit_min_sim', type=float, default=0.4,  help='target script: lowest token-F1 for a draft / ground-truth sentence pair')
     parser.add_argument('--edit_min_conf', type=str, default='auto', help="evaluation: operations of the script whose confidence (mean token log-prob)")
-    parser.add_argument('--edit_gate_per_op', type=str2bool, nargs='?', const=True, default=True, help="auto gate: one threshold per operation typeinstead of one for all; long "")
+    parser.add_argument('--edit_gate_per_op', type=str2bool, nargs='?', const=True, default=True, help="auto gate: one threshold per operation typeinstead of one for all; long ")
     parser.add_argument('--edit_keep_findings', type=str2bool, nargs='?', const=True, default=True, help="target script")
     parser.add_argument('--max_delete_frac', type=float, default=0.3, help='evaluation: the editor may delete at most this share of the draft sentences (1.0 = no limit)')
     parser.add_argument('--base_conf', '--teacher_conf', dest='base_conf', type=str2bool, nargs='?', const=True, default=True, help="every draft sentence gets the base model's own confidence tag [high]/[mid]/[low] ") # False Ablation
