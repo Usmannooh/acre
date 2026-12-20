@@ -72,15 +72,15 @@ acre/
 │   ├── aapr.py                   # Anatomy-Anchored Prototype Routing
 │   ├── anatomical_guided.py      # AGM: free-prototype baseline (--use_aapr false)
 │   ├── base_cmn.py               # BaseCMN base generator
-│   ├── visual_extractor.py       # RVFE (ResNet-101 + SE + ECSA)
+│   ├── visual_extractor.py       # RVFE (ResNet-101 )
 │   ├── llm_editor.py             # Qwen2.5 + LoRA editor / decoder
 │   ├── edit_ops.py               # edit scripts: build, parse, apply, prune, gate
 │   ├── edit_gate.py              # CIDEr-aware calibration and add cap
-│   ├── findings.py               # finding lexicon and keyword CE labels
+│   ├── findings.py               # finding lexicon 
 │   ├── trainer.py  loss.py  metrics.py  optimizers.py
 │   ├── tokenizers.py  my_datasets.py  my_dataloaders.py
 │   └── att_model.py  caption_model.py  utils.py
-├── main_train_iu.py              # training / evaluation entry point
+├── main_train_iu.py              # training 
 └── README.md
 ```
 
@@ -88,8 +88,8 @@ acre/
 
 ## Requirements
 
-- Python 3.9+
-- PyTorch and torchvision (CUDA recommended)
+- Python 3.9.23
+- PyTorch and torchvision (CUDA recommended, requirements.txt)
 - `transformers`, `peft` (LoRA)
 - `pycocoevalcap`, `scikit-learn`, `pandas`, `numpy`, `Pillow`
 - Java (required by the METEOR scorer)
