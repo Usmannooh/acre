@@ -8,7 +8,8 @@ This document records the software and hardware environment supplied with the AC
 - Operating system: Windows 10, build 19045
 - Platform: AMD64
 - Processor: Intel64 Family 6 Model 165 Stepping 3
-- GPU: NVIDIA GeForce RTX 3080 (10 GB)
+- GPU -IU: RTX 3080 (10 GB)
+-  GPU -MIMIC: RTX 4090 (24 GB)
 - GPU capability: 8.6
 - Reported GPU memory: approximately 10.74 GB
 - CUDA runtime reported by the environment: 11.8
