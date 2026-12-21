@@ -18,8 +18,8 @@ ACRE rests on two pillars that meet in the revision step.
 Chest X-ray
   → ResNet-101                                       visual patch tokens
   → AAPR (7 anatomy-anchored region prototypes)           refined tokens + region tokens Z
-  → BaseCMN (relational-memory Transformer)               DRAFT report + sentence confidence
-  → tags: [high] / [mid] / [low]                          (quantile cuts, 0.3 / 0.7)
+  → Transformer (relational-memory Transformer)               D-report + sentence confidence
+  → tags: [high] / [mid] / [low]                          (quantile cuts)
   → LLM editor (Qwen2.5-1.5B + LoRA)                      edit script: keep / edit / delete / add
   → Confidence gate (per-operation thresholds, val set)   accepted operations
   → FINAL report
