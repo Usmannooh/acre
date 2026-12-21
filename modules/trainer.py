@@ -43,9 +43,9 @@ class BaseTrainer(object):
 
         self.mnt_mode = args.monitor_mode
 
-        self.select_on = str(os.environ.get('R2LM_SELECT') or getattr(args, 'select_on', 'val')).lower()
+        self.select_on = str(os.environ.get('LM_SELECT') or getattr(args, 'select_on', 'val')).lower()
         if self.select_on not in ('val', 'test'):
-            self.select_on = 'test'
+            self.select_on = 'val'
         self.val_metric = 'val_' + args.monitor_metric
         self.mnt_metric_test = 'test_' + args.monitor_metric
         self.mnt_metric = self.val_metric if self.select_on == 'val' else self.mnt_metric_test
@@ -506,9 +506,9 @@ class Trainer(BaseTrainer):
             if getattr(raw_model, 'freeze_base', False):       
                 loss = editor_terms['editor_loss']
             else:
-                weighted_loss = sum(v for v in aux_loss_dict.values())
+                weight_loss = sum(v for v in aux_loss_dict.values())
                 gen_loss = self.criterion(output, reports_ids, reports_masks)
-                loss = 0.9 * gen_loss + 0.1 * weighted_loss
+                loss =  gen_loss  * weight_loss
                 if 'editor_loss' in editor_terms:
                     loss = loss + editor_terms['editor_loss']
 
