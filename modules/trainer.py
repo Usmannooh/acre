@@ -508,7 +508,7 @@ class Trainer(BaseTrainer):
             else:
                 weight_loss = sum(v for v in aux_loss_dict.values())
                 gen_loss = self.criterion(output, reports_ids, reports_masks)
-                loss =  gen_loss  * weight_loss
+                loss = 0.4 * gen_loss + 0.9 * weight_loss
                 if 'editor_loss' in editor_terms:
                     loss = loss + editor_terms['editor_loss']
 
