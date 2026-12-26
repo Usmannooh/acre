@@ -113,8 +113,10 @@ ACRE follows the standard R2Gen data protocol and splits (IU X-Ray: 70% / 10% / 
 **MIMIC-CXR**
 - Requires credentialed access on [PhysioNet](https://physionet.org/content/mimic-cxr/2.0.0/)
 - Use `--dataset_name mimic_cxr` and point `--image_dir` / `--ann_path` to your copy
-**NLG Metrics **
-  - For NLG metrics  [pycocoevalcap](https://github.com/salaniz/pycocoevalcap))  
+
+
+**NLG Metric**
+- For NLG metrics, download from  [pycocoevalcap](https://github.com/salaniz/pycocoevalcap))  
 
 **Anatomical priors.** `configs/anatomy_regions.json` defines the 7 soft Gaussian regions for the `frontal` and `lateral` views. For IU X-Ray, view 0 / 1 are assumed to be frontal / lateral (the annotation has no view metadata), so please verify this on a few studies. The priors are coarse and were not tuned on any dataset.
 
